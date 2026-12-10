@@ -1,0 +1,18 @@
+JX NETWORK — primeira versão (MVP)
+
+Conteúdo:
+- index.html: interface do aplicativo
+- app.js: cadastro, clientes, vendas, recorrência, pagamentos, custos, WhatsApp e backup
+- manifest.webmanifest e sw.js: base PWA/offline
+
+Como testar:
+1. Extraia o ZIP.
+2. Abra index.html no navegador para testar a interface e o armazenamento local.
+3. Para instalar como PWA e testar offline, publique os arquivos em um host HTTPS (ou rode um servidor local de desenvolvimento). PWA não instala corretamente abrindo o arquivo file://.
+4. No Android/Chrome: abra o endereço HTTPS e escolha "Instalar app" ou "Adicionar à tela inicial".
+
+Importante:
+- Os dados ficam apenas no armazenamento local do navegador/dispositivo. Não há sincronização entre celular e computador.
+- Exporte o backup JSON regularmente. Limpar dados do navegador pode apagar os registros.
+- O link do WhatsApp abre a conversa com texto pré-preenchido; você revisa e envia manualmente.
+- Esta é uma versão inicial. Antes de usar comercialmente, valide os fluxos e mantenha backups externos.

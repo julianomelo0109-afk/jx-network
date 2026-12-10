@@ -1,0 +1,9 @@
+{
+  "name": "JX NETWORK - Controle",
+  "short_name": "JX NETWORK",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1119",
+  "theme_color": "#10131b",
+  "description": "Controle local de clientes, vendas e recorrências"
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b"><meta name="description" content="Controle local de clientes, vendas e recorrências da JX NETWORK">
+<link rel="manifest" href="manifest.webmanifest">
+<title>JX NETWORK</title>
+<style>
+:root{--bg:#0d1119;--panel:#171e2a;--panel2:#202a39;--text:#f3f5f8;--muted:#9ba8ba;--gold:#d5ad62;--green:#35c58a;--red:#ef7272;--line:#2b3545}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px max(16px,calc((100% - 1100px)/2));background:#111722;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:2}
+.brand{font-weight:900;letter-spacing:2px}.brand span{color:var(--gold)}.wrap{max-width:1100px;margin:auto;padding:18px 16px 50px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 0}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer;white-space:nowrap}
+.tab.active,button.primary{background:var(--gold);color:#17130b;border-color:var(--gold)}button.danger{color:#ff9b9b}button.small{padding:7px 9px;font-size:13px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.metric{font-size:26px;font-weight:850;margin-top:7px}.metric-label{font-size:13px;color:var(--muted)}
+.section{display:none}.section.active{display:block}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0;flex-wrap:wrap}
+input,select,textarea{width:100%;background:#101722;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit;min-width:0}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:12px;background:#293546}.pill.ok{color:#75e0b1;background:#16382e}.pill.late{color:#ffaaaa;background:#42272b}.pill.wait{color:#f0cb7e;background:#40351f}
+.empty{text-align:center;color:var(--muted);padding:28px}.hidden{display:none!important}.notice{font-size:13px;color:var(--muted);line-height:1.5}.client-title{font-weight:750}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.two{grid-template-columns:1fr}header{position:static}.metric{font-size:23px}}
+</style></head>
+<body>
+<header><div class="brand">JX <span>NETWORK</span></div><div class="muted" style="font-size:12px">Gestão local</div></header>
+<div class="wrap">
+<nav>
+<button class="tab active" data-tab="dashboard">Visão geral</button><button class="tab" data-tab="clients">Clientes</button><button class="tab" data-tab="sales">Vendas</button><button class="tab" data-tab="finance">Financeiro</button><button class="tab" data-tab="backup">Backup</button>
+</nav>
+<section id="dashboard" class="section active">
+<h1>Painel de controle</h1><p class="muted">Resumo das vendas e assinaturas recorrentes.</p>
+<div class="grid" id="metrics"></div>
+<div class="two" style="margin-top:14px"><div class="panel"><h2>Próximos vencimentos</h2><div id="upcoming"></div></div><div class="panel"><h2>Em atraso</h2><div id="overdue"></div></div></div>
+</section>
+<section id="clients" class="section">
+<div class="toolbar"><div><h1>Clientes</h1><div class="muted">Cadastro e controle de recorrências</div></div><button class="primary" id="newClient">＋ Novo cliente</button></div>
+<input id="searchClient" placeholder="Buscar por nome, aplicativo ou servidor…">
+<div class="panel tablewrap" style="margin-top:12px"><table><thead><tr><th>Cliente</th><th>Aplicativo</th><th>Servidor</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="clientRows"></tbody></table><div id="clientEmpty" class="empty hidden">Nenhum cliente cadastrado.</div></div>
+</section>
+<section id="sales" class="section">
+<div class="toolbar"><div><h1>Vendas</h1><div class="muted">Registre novas vendas e pagamentos</div></div><button class="primary" id="newSale">＋ Registrar venda</button></div>
+<div class="panel tablewrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Descrição</th><th>Valor</th><th>Tipo</th></tr></thead><tbody id="saleRows"></tbody></table><div id="saleEmpty" class="empty hidden">Nenhuma venda registrada.</div></div>
+</section>
+<section id="finance" class="section">
+<h1>Financeiro</h1><p class="muted">Entradas, custos e resultado estimado.</p>
+<div class="grid" id="financeMetrics"></div>
+<div class="panel" style="margin-top:14px"><h2>Lançar custo</h2><form id="costForm" class="formgrid"><div><label>Descrição</label><input name="description" required placeholder="Ex.: custo do servidor"></div><div><label>Valor (R$)</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div><label>Data</label><input name="date" type="date" required></div><div class="actions" style="align-items:end"><button class="primary">Salvar custo</button></div></form></div>
+<div class="panel" style="margin-top:14px"><h2>Custos registrados</h2><div id="costRows"></div></div>
+</section>
+<section id="backup" class="section">
+<h1>Backup e dados</h1><p class="muted">Seus dados ficam neste navegador/aparelho. Exporte backups regularmente.</p>
+<div class="panel"><h2>Exportar</h2><p class="notice">Gera um arquivo JSON com clientes, vendas, pagamentos e custos.</p><button class="primary" id="exportBackup">Baixar backup completo</button> <button id="exportCsv">Exportar clientes CSV</button></div>
+<div class="panel" style="margin-top:14px"><h2>Restaurar backup</h2><label>Selecione um backup JSON criado por este aplicativo</label><input type="file" id="importFile" accept=".json,application/json"><div class="actions"><button id="importBackup">Restaurar backup</button></div><p class="notice">A restauração substitui os dados atuais. Faça um backup antes de importar.</p></div>
+<div class="panel" style="margin-top:14px"><h2>Privacidade e armazenamento</h2><p class="notice">Não há conta nem servidor: os dados usam o armazenamento local do navegador. Limpar os dados do navegador pode apagá-los. O WhatsApp abre uma conversa por link; nenhuma mensagem é enviada automaticamente.</p></div>
+</section>
+</div>
+<dialog id="clientDialog" style="max-width:600px;width:calc(100% - 24px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px">
+<form id="clientForm"><h2 id="clientDialogTitle">Novo cliente</h2><input type="hidden" name="id">
+<div class="formgrid">
+<div class="field full"><label>Nome do cliente *</label><input name="name" required></div>
+<div><label>Telefone / WhatsApp</label><input name="phone" placeholder="DDD + número"></div>
+<div><label>Dia do vencimento (1 a 31) *</label><input name="dueDay" type="number" min="1" max="31" required></div>
+<div><label>Aplicativo *</label><input name="app" required placeholder="Ex.: Aplicativo X"></div>
+<div><label>Servidor *</label><input name="server" required></div>
+<div><label>Valor da assinatura (R$) *</label><input name="value" type="number" min="0" step="0.01" required></div>
+<div><label>Status</label><select name="status"><option value="active">Ativo</option><option value="pending">Pendente</option><option value="cancelled">Cancelado</option></select></div>
+<div><label>Próximo vencimento</label><input name="nextDue" type="date"></div>
+<div class="field full"><label>Observações</label><textarea name="notes" rows="2"></textarea></div>
+</div><div class="actions"><button class="primary">Salvar cliente</button><button type="button" id="cancelClient">Cancelar</button></div></form></dialog>
+<dialog id="saleDialog" style="max-width:500px;width:calc(100% - 24px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px">
+<form id="saleForm"><h2>Registrar venda / pagamento</h2><div class="formgrid">
+<div class="field full"><label>Cliente *</label><select name="clientId" required></select></div>
+<div><label>Valor recebido (R$) *</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+<div><label>Data *</label><input name="date" type="date" required></div>
+<div><label>Tipo</label><select name="kind"><option value="payment">Pagamento recorrente</option><option value="sale">Venda avulsa</option></select></div>
+<div><label>Descrição</label><input name="description" placeholder="Mensalidade, instalação…"></div>
+</div><div class="actions"><button class="primary">Salvar lançamento</button><button type="button" id="cancelSale">Cancelar</button></div></form></dialog>
+<script src="app.js"></script></body></html>
